@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Energy Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1em;
+        }
+
+        .date-display {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9ff;
+            border-bottom: 1px solid #e0e6ff;
+        }
+
+        .date-display h2 {
+            color: #4c63d2;
+            font-size: 1.4em;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-section label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .input-section textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e6ff;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-section textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .entries {
+            margin-top: 30px;
+        }
+
+        .entry {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .entry-date {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .entry-text {
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .insights {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+
+        .insights h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .insights p {
+            color: #4a5568;
+            line-height: 1.6;
+            font-size: 1.05em;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+
+        .streak {
+            background: #fff5f5;
+            border: 2px solid #fed7d7;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .streak-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #e53e3e;
+            display: block;
+        }
+
+        .streak-text {
+            color: #a0a0a0;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Daily Energy Tracker</h1>
+            <p>Discover what fuels your passion</p>
+        </div>
+
+        <div class="date-display">
+            <h2 id="currentDate"></h2>
+        </div>
+
+        <div class="content">
+            <div class="streak" id="streakDisplay">
+                <span class="streak-number" id="streakNumber">0</span>
+                <span class="streak-text">day streak</span>
+            </div>
+
+            <div class="input-section">
+                <label for="energyInput">What gave you energy today? 🌟</label>
+                <textarea 
+                    id="energyInput" 
+                    placeholder="Think about moments when you felt most alive, engaged, or excited today. What activities, conversations, or experiences energized you?"
+                ></textarea>
+            </div>
+
+            <button class="btn" onclick="saveEntry()">Save Today's Energy ✨</button>
+
+            <div class="insights">
+                <h3>💡 Why Track Energy?</h3>
+                <p>By consistently noting what energizes you, you'll start to see patterns that reveal your natural interests and potential business opportunities. Look for recurring themes - they might point to your next big idea!</p>
+            </div>
+
+            <div class="entries">
+                <h3 style="color: #333; margin-bottom: 20px; font-size: 1.4em;">Your Energy Journey</h3>
+                <div id="entriesList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Display current date
+        const today = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('currentDate').textContent = today.toLocaleDateString('en-US', options);
+
+        // Load entries from memory
+        let entries = JSON.parse(localStorage.getItem('energyEntries') || '[]');
+
+        function saveEntry() {
+            const input = document.getElementById('energyInput');
+            const text = input.value.trim();
+            
+            if (!text) {
+                alert('Please write something about what gave you energy today!');
+                return;
+            }
+
+            const today = new Date().toDateString();
+            
+            // Check if entry already exists for today
+            const existingIndex = entries.findIndex(entry => entry.date === today);
+            
+            if (existingIndex !== -1) {
+                // Update existing entry
+                entries[existingIndex].text = text;
+                entries[existingIndex].timestamp = new Date().toISOString();
+            } else {
+                // Create new entry
+                const entry = {
+                    date: today,
+                    text: text,
+                    timestamp: new Date().toISOString()
+                };
+                entries.unshift(entry); // Add to beginning of array
+            }
+
+            // Save to localStorage
+            localStorage.setItem('energyEntries', JSON.stringify(entries));
+            
+            // Clear input
+            input.value = '';
+            
+            // Refresh display
+            displayEntries();
+            updateStreak();
+            
+            // Show success message
+            const btn = document.querySelector('.btn');
+            const originalText = btn.textContent;
+            btn.textContent = '✅ Saved!';
+            btn.style.background = 'linear-gradient(135deg, #48bb78 0%, #38a169 100%)';
+            
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            }, 2000);
+        }
+
+        function displayEntries() {
+            const entriesList = document.getElementById('entriesList');
+            
+            if (entries.length === 0) {
+                entriesList.innerHTML = '<div class="empty-state">Start your journey by writing what gave you energy today! ✨</div>';
+                return;
+            }
+
+            entriesList.innerHTML = entries.map(entry => `
+                <div class="entry">
+                    <div class="entry-date">${formatDate(entry.date)}</div>
+                    <div class="entry-text">${entry.text}</div>
+                </div>
+            `).join('');
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+
+            if (date.toDateString() === today.toDateString()) {
+                return 'Today';
+            } else if (date.toDateString() === yesterday.toDateString()) {
+                return 'Yesterday';
+            } else {
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            }
+        }
+
+        function updateStreak() {
+            if (entries.length === 0) {
+                document.getElementById('streakNumber').textContent = '0';
+                return;
+            }
+
+            let streak = 0;
+            const today = new Date();
+            
+            // Sort entries by date (most recent first)
+            const sortedEntries = [...entries].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            for (let i = 0; i < sortedEntries.length; i++) {
+                const entryDate = new Date(sortedEntries[i].date);
+                const expectedDate = new Date(today);
+                expectedDate.setDate(today.getDate() - i);
+                
+                if (entryDate.toDateString() === expectedDate.toDateString()) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            
+            document.getElementById('streakNumber').textContent = streak;
+        }
+
+        // Allow Enter+Shift for new lines, Enter alone to save
+        document.getElementById('energyInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                saveEntry();
+            }
+        });
+
+        // Initialize display
+        displayEntries();
+        updateStreak();
+    </script>
+</body>
+</html>
